@@ -7,7 +7,9 @@ Perfect! Here are the exact commands to run the project:
 ```bash
 # 1. Create and activate virtual environment
 python -m venv backend-env
-source backend-env/bin/activate  # On Windows: backend-env\Scripts\activate
+source backend-env/bin/activate
+source backend-env/Scripts/activate
+On Windows: backend-env\Scripts\activate
 
 # 2. Install dependencies
 pip install -r requirements.txt

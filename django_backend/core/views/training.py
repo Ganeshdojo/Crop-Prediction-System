@@ -4,10 +4,47 @@ from rest_framework import status
 from core.models import Dataset, TrainedModel
 from core.serializers import DatasetSerializer, TrainedModelSerializer
 from ml.training import train_model
-from ml.utils import DATASET_PATH
+from ml.utils import DATASET_PATH, MODELS_PATH
 import pandas as pd
 import os
+import json
+import socket
+import uuid
 from datetime import datetime
+
+
+def _is_mongo_available():
+    """Quickly check whether MongoDB is reachable without waiting 30s."""
+    if os.environ.get("MONGODB_URI"):
+        return True
+    try:
+        with socket.create_connection(("localhost", 27017), timeout=0.3):
+            return True
+    except OSError:
+        return False
+
+
+def _datasets_index_path():
+    os.makedirs(DATASET_PATH, exist_ok=True)
+    return os.path.join(DATASET_PATH, "_datasets_index.json")
+
+
+def _load_local_datasets():
+    path = _datasets_index_path()
+    if os.path.exists(path):
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            return {}
+    return {}
+
+
+def _save_local_dataset(dataset_id, record):
+    datasets = _load_local_datasets()
+    datasets[dataset_id] = record
+    with open(_datasets_index_path(), "w", encoding="utf-8") as f:
+        json.dump(datasets, f, indent=2)
 
 
 class DatasetUploadView(APIView):
@@ -50,23 +87,47 @@ class DatasetUploadView(APIView):
                 for chunk in file.chunks():
                     destination.write(chunk)
 
-            # Create dataset record with absolute path
-            dataset = Dataset.objects.create(
-                name=file.name,
-                file_path=file_path,  # Store absolute path
-                columns=df.columns.tolist(),
-                row_count=len(df),
-            )
+            columns = df.columns.tolist()
+            row_count = len(df)
+            created_at = datetime.now().isoformat()
+            dataset_id = None
+
+            if _is_mongo_available():
+                try:
+                    dataset = Dataset.objects.create(
+                        name=file.name,
+                        file_path=file_path,
+                        columns=columns,
+                        row_count=row_count,
+                    )
+                    dataset_id = str(dataset.id)
+                    created_at = dataset.created_at
+                except Exception as mongo_err:
+                    print(f"MongoDB unavailable, falling back to local index: {mongo_err}")
+
+            if not dataset_id:
+                dataset_id = uuid.uuid4().hex
+                _save_local_dataset(
+                    dataset_id,
+                    {
+                        "id": dataset_id,
+                        "name": file.name,
+                        "file_path": file_path,
+                        "columns": columns,
+                        "row_count": row_count,
+                        "created_at": created_at,
+                    },
+                )
 
             # Return response with both relative and absolute paths
             response_data = {
                 "name": file.name,
                 "file_path": file_path,  # Return absolute path
                 "relative_path": os.path.join("sample_datasets", unique_filename),
-                "columns": df.columns.tolist(),
-                "row_count": len(df),
-                "created_at": dataset.created_at,
-                "dataset_id": str(dataset.id),  # Return MongoDB document ID
+                "columns": columns,
+                "row_count": row_count,
+                "created_at": created_at,
+                "dataset_id": dataset_id,
             }
             print(f"Response data: {response_data}")  # Debug log
             return Response(response_data, status=status.HTTP_201_CREATED)
@@ -103,26 +164,57 @@ class ModelTrainingView(APIView):
         )  # Debug log
 
         try:
-            # Get dataset from MongoDB
-            dataset = Dataset.objects.get(id=dataset_id)
-            print(f"Found dataset: {dataset.name} at {dataset.file_path}")  # Debug log
+            dataset_name = None
+            dataset_file_path = None
+
+            local_datasets = _load_local_datasets()
+            if dataset_id in local_datasets:
+                dataset_name = local_datasets[dataset_id]["name"]
+                dataset_file_path = local_datasets[dataset_id]["file_path"]
+            elif _is_mongo_available():
+                dataset = Dataset.objects.get(id=dataset_id)
+                dataset_name = dataset.name
+                dataset_file_path = dataset.file_path
+
+            if not dataset_file_path or not os.path.exists(dataset_file_path):
+                print(f"Dataset not found with ID: {dataset_id}")  # Debug log
+                return Response(
+                    {"error": "Dataset not found"},
+                    status=status.HTTP_404_NOT_FOUND,
+                )
+
+            print(f"Found dataset: {dataset_name} at {dataset_file_path}")  # Debug log
 
             # Train model using the absolute file path
-            model_metrics = train_model(algorithm, dataset.file_path)
+            model_metrics = train_model(algorithm, dataset_file_path)
 
             if not model_metrics.get("success", False):
                 raise Exception(model_metrics.get("error", "Training failed"))
 
-            # Save trained model
-            model = TrainedModel(
-                name=f"{algorithm}_{dataset.name}",
-                algorithm=algorithm,
-                metrics=model_metrics,
-                file_path=model_metrics["model_path"],
-            ).save()
+            model_name = f"{algorithm}_{dataset_name}"
+            if _is_mongo_available():
+                try:
+                    model = TrainedModel(
+                        name=model_name,
+                        algorithm=algorithm,
+                        metrics=model_metrics,
+                        file_path=model_metrics["model_path"],
+                    ).save()
+                    serializer = TrainedModelSerializer(model)
+                    return Response(serializer.data, status=status.HTTP_201_CREATED)
+                except Exception as mongo_err:
+                    print(f"MongoDB save skipped, returning local result: {mongo_err}")
 
-            serializer = TrainedModelSerializer(model)
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
+            return Response(
+                {
+                    "name": model_name,
+                    "algorithm": algorithm,
+                    "metrics": model_metrics,
+                    "file_path": model_metrics["model_path"],
+                    "created_at": datetime.now().isoformat(),
+                },
+                status=status.HTTP_201_CREATED,
+            )
         except Dataset.DoesNotExist:
             print(f"Dataset not found with ID: {dataset_id}")  # Debug log
             return Response(
@@ -134,4 +226,51 @@ class ModelTrainingView(APIView):
             return Response(
                 {"error": f"Training failed: {str(e)}"},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+
+class ActiveModelView(APIView):
+    def get(self, request):
+        try:
+            from ml.prediction import load_default_model
+            from django.conf import settings
+
+            model_path = os.path.join(
+                settings.BASE_DIR, "ml", "models", "default_model.pkl"
+            )
+            model = load_default_model()
+            if not model:
+                return Response(
+                    {"available": False}, status=status.HTTP_200_OK
+                )
+
+            algo_label = (
+                "Random Forest"
+                if getattr(model, "algorithm", "") == "random_forest"
+                else "XGBoost"
+            )
+            crop_count = (
+                len(model.label_encoder.classes_)
+                if hasattr(model, "label_encoder")
+                and hasattr(model.label_encoder, "classes_")
+                else 0
+            )
+            updated_at = (
+                datetime.fromtimestamp(os.path.getmtime(model_path)).isoformat()
+                if os.path.exists(model_path)
+                else None
+            )
+            return Response(
+                {
+                    "available": True,
+                    "algorithm": algo_label,
+                    "crop_count": crop_count,
+                    "updated_at": updated_at,
+                },
+                status=status.HTTP_200_OK,
+            )
+        except Exception as e:
+            return Response(
+                {"available": False, "error": str(e)},
+                status=status.HTTP_200_OK,
             )

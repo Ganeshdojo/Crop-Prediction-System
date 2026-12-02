@@ -79,6 +79,16 @@ interface TrainingHookResult {
   clearResult: () => void;
 }
 
+// Format numeric preview cells by rounding only long decimal values
+const formatPreviewCell = (value: unknown): string => {
+  const str = String(value ?? "");
+  const trimmed = str.trim();
+  if (!trimmed) return str;
+  const num = Number(trimmed);
+  if (Number.isNaN(num) || !Number.isFinite(num)) return str;
+  return Number(num.toFixed(2)).toString();
+};
+
 // Debounce helper
 const useDebounce = (value: string, delay: number) => {
   const [debouncedValue, setDebouncedValue] = useState(value);
@@ -146,11 +156,19 @@ export const Training = () => {
   const [selectedAlgorithm, setSelectedAlgorithm] = useState<TrainingAlgorithm | null>(null);
   const { trainModel, progress, result, loading, clearResult } = useTraining();
   const [uploading, setUploading] = useState(false);
+  const [trainingNotice, setTrainingNotice] = useState<string | null>(null);
   const [datasetId, setDatasetId] = useState<string | null>(null);
   const [showPreviewModal, setShowPreviewModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedSearchQuery = useDebounce(searchQuery, 300); // 300ms debounce
+  const [currentPage, setCurrentPage] = useState(1);
+  const [showAllRows, setShowAllRows] = useState(false);
+  const rowsPerPage = 100;
   const navigate = useNavigate();
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [debouncedSearchQuery, previewData]);
 
   // Add type assertion for result
   const typedResult = result as TrainingResult | null;
@@ -217,9 +235,11 @@ export const Training = () => {
   };
 
   const handleFileUpload = async (file: File) => {
+    setTrainingNotice(null);
     // Validate file type
     if (!file.name.endsWith('.csv')) {
-      alert('Please upload a CSV file');
+      setTrainingNotice('Please upload a CSV file');
+      setSelectedFile(null);
       return;
     }
 
@@ -288,7 +308,8 @@ export const Training = () => {
     } catch (err: any) {
       console.error("Error uploading dataset:", err);
       const errorMessage = err.response?.data?.error || err.message || "Failed to upload dataset to server. Please try again.";
-      alert(errorMessage);
+      setTrainingNotice(errorMessage);
+      setSelectedFile(null);
       setDatasetId(null);
       setShowPreviewModal(false);
     } finally {
@@ -315,12 +336,13 @@ export const Training = () => {
   };
 
   const handleTrainModel = () => {
+    setTrainingNotice(null);
     if (!selectedAlgorithm) {
-      alert("Please select an algorithm before training");
+      setTrainingNotice("Please select an algorithm before training");
       return;
     }
     if (!datasetId) {
-      alert("Please upload a dataset before training");
+      setTrainingNotice("Please upload a dataset before training");
       return;
     }
 
@@ -332,12 +354,13 @@ export const Training = () => {
       trainModel(selectedAlgorithm, datasetId);
     } catch (err) {
       console.error("Error starting model training:", err);
-      alert("Failed to start model training. Please try again.");
+      setTrainingNotice("Failed to start model training. Please try again.");
     }
   };
 
   const handleAlgorithmSelect = (algorithm: TrainingAlgorithm) => {
     setSelectedAlgorithm(algorithm);
+    setTrainingNotice(null);
     clearResult(); // Clear any previous training results
   };
 
@@ -409,6 +432,15 @@ export const Training = () => {
                         {(selectedFile.size / 1024).toFixed(2)} KB •{" "}
                         {selectedFile.type || "CSV file"}
                       </p>
+                      {uploading ? (
+                        <p className="mt-2 text-sm font-medium text-amber-600 dark:text-amber-400">
+                          Uploading dataset...
+                        </p>
+                      ) : datasetId ? (
+                        <p className="mt-2 text-sm font-medium text-green-600 dark:text-green-400">
+                          Uploaded successfully
+                        </p>
+                      ) : null}
 
                       <motion.div
                         whileHover={{ scale: 1.05 }}
@@ -711,6 +743,19 @@ export const Training = () => {
           </Card>
         </motion.div>
 
+        {trainingNotice && (
+          <div className="rounded-lg px-4 py-3 text-sm font-medium flex items-center justify-between bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800">
+            <span>{trainingNotice}</span>
+            <button
+              type="button"
+              onClick={() => setTrainingNotice(null)}
+              className="ml-4 opacity-70 hover:opacity-100"
+            >
+              ✕
+            </button>
+          </div>
+        )}
+
         {/* Action Buttons */}
         <motion.div variants={fadeInUp} className="flex justify-end space-x-4">
           <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
@@ -718,7 +763,10 @@ export const Training = () => {
               variant="outline"
               onClick={() => {
                 setSelectedFile(null);
+                setDatasetId(null);
+                setPreviewData(null);
                 setSelectedAlgorithm(null);
+                setTrainingNotice(null);
                 clearResult();
               }}
               disabled={!selectedFile && !selectedAlgorithm}
@@ -730,7 +778,7 @@ export const Training = () => {
           <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
             <Button
               onClick={handleTrainModel}
-              disabled={!selectedAlgorithm || !selectedFile || loading}
+              disabled={loading}
               className="transition-all duration-300"
             >
               {loading ? (
@@ -906,9 +954,9 @@ export const Training = () => {
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-white dark:bg-[#171310] rounded-lg w-[90%] max-h-[90vh] overflow-hidden"
+              className="bg-white dark:bg-[#171310] rounded-lg w-[90%] max-h-[90vh] flex flex-col overflow-hidden"
             >
-              <div className="flex justify-between items-center p-4 border-b dark:border-gray-700">
+              <div className="shrink-0 flex justify-between items-center p-4 border-b dark:border-gray-700">
                 <h3 className="text-lg font-semibold">Dataset Preview</h3>
                 <button
                   onClick={() => setShowPreviewModal(false)}
@@ -931,7 +979,7 @@ export const Training = () => {
                 </button>
               </div>
 
-              <div className="p-4 border-b dark:border-gray-700">
+              <div className="shrink-0 p-4 border-b dark:border-gray-700">
                 <div className="flex items-center gap-4">
                   <div className="relative flex-1">
                     <input
@@ -973,7 +1021,7 @@ export const Training = () => {
                 </div>
               </div>
 
-              <div className="overflow-auto p-4 max-h-[calc(90vh-12rem)]">
+              <div className="flex-1 min-h-0 overflow-auto p-4">
                 <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                   <thead className="bg-gray-50 dark:bg-[#0f0c0a] sticky top-0">
                     <tr>
@@ -991,7 +1039,13 @@ export const Training = () => {
                   </thead>
                   <tbody className="bg-white dark:bg-[#0f0c0a] divide-y divide-gray-200 dark:divide-gray-700">
                     {filteredData &&
-                      filteredData.slice(0, 100).map((row, rowIdx) => (
+                      (showAllRows
+                        ? filteredData
+                        : filteredData.slice(
+                            (currentPage - 1) * rowsPerPage,
+                            currentPage * rowsPerPage
+                          )
+                      ).map((row, rowIdx) => (
                         <tr
                           key={rowIdx}
                           className={
@@ -1005,18 +1059,13 @@ export const Training = () => {
                               key={cellIdx}
                               className="px-4 py-2 text-sm text-gray-900 dark:text-gray-200"
                             >
-                              {String(value)}
+                              {formatPreviewCell(value)}
                             </td>
                           ))}
                         </tr>
                       ))}
                   </tbody>
                 </table>
-                {filteredData && filteredData.length > 100 && (
-                  <div className="text-center py-4 text-gray-500 dark:text-gray-400">
-                    Showing first 100 rows of {filteredData.length} matches
-                  </div>
-                )}
                 {filteredData?.length === 0 && (
                   <div className="text-center py-8 text-gray-500 dark:text-gray-400">
                     No matching results found
@@ -1024,17 +1073,61 @@ export const Training = () => {
                 )}
               </div>
 
-              <div className="flex justify-between items-center p-2 border-t dark:border-gray-700">
+              <div className="shrink-0 flex flex-wrap justify-between items-center gap-3 p-4 border-t dark:border-gray-700">
                 <div className="text-sm text-gray-500 dark:text-gray-400">
                   {filteredData && previewData
-                    ? `Showing ${Math.min(filteredData.length, 100)} of ${
-                        filteredData.length
-                      } matches (${previewData.length} total rows)`
+                    ? showAllRows
+                      ? `Showing all ${filteredData.length} matches (${previewData.length} total rows)`
+                      : `Showing ${
+                          filteredData.length === 0
+                            ? 0
+                            : (currentPage - 1) * rowsPerPage + 1
+                        }-${Math.min(
+                          currentPage * rowsPerPage,
+                          filteredData.length
+                        )} of ${filteredData.length} matches (${previewData.length} total rows)`
                     : ""}
                 </div>
-                <Button onClick={() => setShowPreviewModal(false)}>
-                  Close
-                </Button>
+                <div className="flex items-center gap-2">
+                  {filteredData && filteredData.length > rowsPerPage && (
+                    <>
+                      {!showAllRows && (
+                        <>
+                          <Button
+                            variant="outline"
+                            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                            disabled={currentPage === 1}
+                          >
+                            Previous
+                          </Button>
+                          <span className="text-sm text-gray-600 dark:text-gray-300 px-2">
+                            Page {currentPage} of {Math.ceil(filteredData.length / rowsPerPage)}
+                          </span>
+                          <Button
+                            variant="outline"
+                            onClick={() =>
+                              setCurrentPage((p) =>
+                                Math.min(Math.ceil(filteredData.length / rowsPerPage), p + 1)
+                              )
+                            }
+                            disabled={currentPage >= Math.ceil(filteredData.length / rowsPerPage)}
+                          >
+                            Next
+                          </Button>
+                        </>
+                      )}
+                      <Button
+                        variant="outline"
+                        onClick={() => setShowAllRows((prev) => !prev)}
+                      >
+                        {showAllRows ? "Paginate (100/page)" : `Show All (${filteredData.length})`}
+                      </Button>
+                    </>
+                  )}
+                  <Button onClick={() => setShowPreviewModal(false)}>
+                    Close
+                  </Button>
+                </div>
               </div>
             </motion.div>
           </motion.div>

@@ -1,7 +1,7 @@
 // src/pages/VerifyPage.tsx
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { useSignUp } from "@clerk/clerk-react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { useSignUp, useSignIn } from "@clerk/clerk-react";
 import { Input } from "../components/ui/Input";
 import { Button } from "../components/ui/Button";
 
@@ -10,10 +10,24 @@ export const VerifyPage = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pendingData, setPendingData] = useState<any>(null);
-  const { signUp, isLoaded } = useSignUp();
+  const [searchParams] = useSearchParams();
+  const isSignIn2FA = searchParams.get("mode") === "signin";
+  const { signUp, isLoaded: isSignUpLoaded, setActive: setSignUpActive } = useSignUp();
+  const { signIn, isLoaded: isSignInLoaded, setActive: setSignInActive } = useSignIn();
+  const isLoaded = isSignIn2FA ? isSignInLoaded : isSignUpLoaded;
   const navigate = useNavigate();
 
   useEffect(() => {
+    if (isSignIn2FA) {
+      const data = localStorage.getItem('pendingSignIn2FA');
+      if (data) {
+        setPendingData(JSON.parse(data));
+      } else {
+        navigate('/login');
+      }
+      return;
+    }
+
     // Get stored registration data
     const data = localStorage.getItem('pendingRegistration');
     if (data) {
@@ -22,12 +36,12 @@ export const VerifyPage = () => {
       // No pending registration, redirect to signup
       navigate('/register');
     }
-  }, [navigate]);
+  }, [navigate, isSignIn2FA]);
 
   const handleVerify = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!signUp || !verificationCode || !isLoaded) {
+    if (!verificationCode || !isLoaded) {
       return;
     }
     
@@ -35,6 +49,27 @@ export const VerifyPage = () => {
     setError(null);
     
     try {
+      if (isSignIn2FA) {
+        if (!signIn) return;
+        const result = await signIn.attemptSecondFactor({
+          strategy: "email_code",
+          code: verificationCode,
+        });
+
+        if (result.status === "complete") {
+          localStorage.removeItem('pendingSignIn2FA');
+          if (result.createdSessionId) {
+            await setSignInActive({ session: result.createdSessionId });
+          }
+          sessionStorage.setItem('justVerified', 'true');
+          navigate('/prediction');
+        } else {
+          setError("Verification couldn't be completed. Please try again.");
+        }
+        return;
+      }
+
+      if (!signUp) return;
       // Attempt verification
       const result = await signUp.attemptEmailAddressVerification({
         code: verificationCode,
@@ -44,9 +79,10 @@ export const VerifyPage = () => {
         // User has been created and is logged in
         localStorage.removeItem('pendingRegistration');
         
-        // IMPORTANT: Create a session for the user
-        const session = await result.createdSessionId;
-        console.log("Session created:", session ? "Yes" : "No");
+        // Activate the Clerk session for the user
+        if (result.createdSessionId) {
+          await setSignUpActive({ session: result.createdSessionId });
+        }
         
         // Set a flag to bypass authentication checks during the redirect
         sessionStorage.setItem('justVerified', 'true');
@@ -59,14 +95,14 @@ export const VerifyPage = () => {
       }
     } catch (err: any) {
       console.error("Verification error:", err);
-      setError(err.message || "Failed to verify email");
+      setError(err.errors?.[0]?.longMessage || err.errors?.[0]?.message || err.message || "Failed to verify email");
     } finally {
       setIsLoading(false);
     }
   };
 
   const handleResend = async () => {
-    if (!signUp || !isLoaded) {
+    if (!isLoaded) {
       return;
     }
     
@@ -74,16 +110,24 @@ export const VerifyPage = () => {
     setError(null);
     
     try {
-      // Resend verification code
-      await signUp.prepareEmailAddressVerification({
-        strategy: "email_code",
-      });
+      if (isSignIn2FA) {
+        if (!signIn) return;
+        await signIn.prepareSecondFactor({
+          strategy: "email_code",
+        });
+      } else {
+        if (!signUp) return;
+        // Resend verification code
+        await signUp.prepareEmailAddressVerification({
+          strategy: "email_code",
+        });
+      }
       
       // Show success message
       alert("Verification code resent. Please check your email.");
     } catch (err: any) {
       console.error("Resend error:", err);
-      setError(err.message || "Failed to resend verification code");
+      setError(err.errors?.[0]?.longMessage || err.errors?.[0]?.message || err.message || "Failed to resend verification code");
     } finally {
       setIsLoading(false);
     }

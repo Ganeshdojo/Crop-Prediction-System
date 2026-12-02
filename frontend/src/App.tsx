@@ -53,27 +53,11 @@ const AppRoutes = () => {
       <Route path="/verify" element={<VerifyPage />} />
       {/* <Route path="/about" element={<AboutPage />} /> */}
       
-      {/* Protected routes */}
-      {/* <Route path="/dashboard" element={
-        <ProtectedRoute>
-          <DashboardPage />
-        </ProtectedRoute>
-      } /> */}
-      <Route path="/prediction" element={
-        <ProtectedRoute>
-          <PredictionPage />
-        </ProtectedRoute>
-      } />
-      <Route path="/results" element={
-        <ProtectedRoute>
-          <ResultsPage />
-        </ProtectedRoute>
-      } />
-      <Route path="/training" element={
-        <ProtectedRoute>
-          <TrainingPage />
-        </ProtectedRoute>
-      } />
+      {/* Main application routes (unprotected for development/guest use) */}
+      <Route path="/prediction" element={<PredictionPage />} />
+      <Route path="/results" element={<ResultsPage />} />
+      <Route path="/training" element={<TrainingPage />} />
+      {/* <Route path="/dashboard" element={<DashboardPage />} /> */}
       {/* <Route path="/settings" element={<SettingsPage />} /> */}
       
       {/* Fallback */}

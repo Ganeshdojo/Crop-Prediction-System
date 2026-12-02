@@ -220,9 +220,43 @@ interface WeatherForecast {
 // Add this as a constant at the top of your file, outside the component
 const API_KEY = "1f68c36d6f9904008cc8e05cc7868a16";
 
+const SAMPLE_PRESETS = [
+  {
+    id: "high-rainfall",
+    label: "High Rainfall & Humid",
+    soil: { nitrogen: 90, phosphorus: 42, potassium: 43, ph: 6.5 },
+    env: { temperature: 21, rainfall: 202, humidity: 82 },
+  },
+  {
+    id: "cool-highland",
+    label: "Cool Highland",
+    soil: { nitrogen: 20, phosphorus: 134, potassium: 200, ph: 6.0 },
+    env: { temperature: 22, rainfall: 112, humidity: 92 },
+  },
+  {
+    id: "semi-arid",
+    label: "Semi-Arid",
+    soil: { nitrogen: 120, phosphorus: 40, potassium: 20, ph: 7.0 },
+    env: { temperature: 24, rainfall: 80, humidity: 80 },
+  },
+  {
+    id: "tropical",
+    label: "Tropical",
+    soil: { nitrogen: 100, phosphorus: 30, potassium: 30, ph: 6.8 },
+    env: { temperature: 25, rainfall: 150, humidity: 60 },
+  },
+  {
+    id: "warm-coastal",
+    label: "Warm Coastal",
+    soil: { nitrogen: 100, phosphorus: 15, potassium: 50, ph: 6.5 },
+    env: { temperature: 26, rainfall: 50, humidity: 85 },
+  },
+];
+
 export const Prediction = () => {
   const navigate = useNavigate();
   const { predictCrop } = usePrediction();
+  const [activePreset, setActivePreset] = useState<string | null>(null);
   const [useLocation, setUseLocation] = useState(false);
   const [locationData, setLocationData] = useState<{
     lat: number;
@@ -233,6 +267,25 @@ export const Prediction = () => {
   const [weatherData, setWeatherData] = useState<any>(null);
   const [forecastData, setForecastData] = useState<any[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [locationNotice, setLocationNotice] = useState<string | null>(null);
+  const [activeModel, setActiveModel] = useState<{
+    algorithm: string;
+    crop_count: number;
+  } | null>(null);
+
+  useEffect(() => {
+    endpoints.training
+      .getActiveModel()
+      .then((res) => {
+        if (res.data?.available) {
+          setActiveModel({
+            algorithm: res.data.algorithm,
+            crop_count: res.data.crop_count,
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   // Soil parameters
   const [soilParams, setSoilParams] = useState<SoilParameter[]>([
@@ -472,7 +525,7 @@ export const Prediction = () => {
       return { currentData, forecastData: forecastData.list };
     } catch (error) {
       console.error("Error fetching weather data:", error);
-      alert(
+      setLocationNotice(
         "Failed to fetch weather data. Please try again or enter values manually."
       );
       return null;
@@ -518,7 +571,7 @@ export const Prediction = () => {
             await fetchWeatherData(latitude, longitude);
           } catch (error) {
             console.error("Error getting location data:", error);
-            alert(
+            setLocationNotice(
               "Could not get location data. Please enable location access or enter values manually."
             );
             setUseLocation(false);
@@ -526,7 +579,7 @@ export const Prediction = () => {
         },
         (error) => {
           console.error("Error getting location:", error);
-          alert(
+          setLocationNotice(
             "Could not get your location. Please enable location access or enter values manually."
           );
           setUseLocation(false);
@@ -664,6 +717,22 @@ export const Prediction = () => {
     ]);
     setUseLocation(false);
     setLocationData(null);
+    setActivePreset(null);
+  };
+
+  const applyPreset = (preset: (typeof SAMPLE_PRESETS)[number]) => {
+    setActivePreset(preset.id);
+    setSoilParams((prev) => [
+      { ...prev[0], value: preset.soil.nitrogen },
+      { ...prev[1], value: preset.soil.phosphorus },
+      { ...prev[2], value: preset.soil.potassium },
+      { ...prev[3], value: preset.soil.ph },
+    ]);
+    setEnvParams((prev) => [
+      { ...prev[0], value: preset.env.temperature },
+      { ...prev[1], value: preset.env.rainfall },
+      { ...prev[2], value: preset.env.humidity },
+    ]);
   };
 
   const handleSubmit = async () => {
@@ -781,12 +850,24 @@ export const Prediction = () => {
              bg-gray-50 dark:bg-[#1A1A1A]
              transition-all duration-300 hover:shadow-lg"
       >
-        <motion.h2
-          variants={fadeInUp}
-          className="text-2xl font-bold mb-2 text-gray-900 dark:text-white"
-        >
-          Crop Prediction
-        </motion.h2>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-2">
+          <motion.h2
+            variants={fadeInUp}
+            className="text-2xl font-bold text-gray-900 dark:text-white"
+          >
+            Crop Prediction
+          </motion.h2>
+          {activeModel && (
+            <button
+              type="button"
+              onClick={() => navigate("/training")}
+              className="inline-flex items-center gap-2 self-start sm:self-auto px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300 border border-green-200 dark:border-green-800 hover:bg-green-200/70 dark:hover:bg-green-900/50 transition-colors"
+            >
+              <span className="h-2 w-2 rounded-full bg-green-500"></span>
+              Active Model: {activeModel.algorithm} • {activeModel.crop_count} crops
+            </button>
+          )}
+        </div>
         <motion.p
           variants={fadeInUp}
           className="text-gray-500 dark:text-gray-300 mb-6"
@@ -795,9 +876,53 @@ export const Prediction = () => {
           environmental conditions
         </motion.p>
 
+        {locationNotice && (
+          <div className="mb-4 rounded-lg px-4 py-3 text-sm font-medium flex items-center justify-between bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+            <span>{locationNotice}</span>
+            <button
+              type="button"
+              onClick={() => setLocationNotice(null)}
+              className="ml-4 opacity-70 hover:opacity-100"
+            >
+              ✕
+            </button>
+          </div>
+        )}
+
         <form onSubmit={handleSubmit}>
           <motion.div variants={fadeInUp}>
             <LocationSection />
+          </motion.div>
+
+          {/* Sample Presets */}
+          <motion.div
+            variants={fadeInUp}
+            className="mb-6 bg-white dark:bg-[#171717] p-4 rounded-lg border dark:border-gray-800 shadow-sm"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+              <span className="text-sm font-semibold text-gray-800 dark:text-gray-100">
+                Sample Presets
+              </span>
+              <span className="text-xs text-gray-500 dark:text-gray-400">
+                Quickly load realistic soil & climate profiles
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {SAMPLE_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => applyPreset(preset)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+                    activePreset === preset.id
+                      ? "bg-green-500 text-white border-green-500"
+                      : "bg-gray-50 dark:bg-[#1f1f1f] text-gray-700 dark:text-gray-200 border-gray-200 dark:border-gray-700 hover:border-green-500 dark:hover:border-green-500"
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
           </motion.div>
 
           <motion.div

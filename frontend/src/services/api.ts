@@ -66,6 +66,7 @@ export const endpoints = {
       }
     }),
     getModels: () => api.get('/models/'),
+    getActiveModel: () => api.get('/models/active/'),
     getModel: (id: string) => api.get(`/models/${id}/`),
     getStatus: (modelId: string) => api.get(`/models/${modelId}/status/`),
   },

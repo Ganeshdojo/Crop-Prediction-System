@@ -1,4 +1,4 @@
-import { createContext, useContext, ReactNode, useState, useEffect } from 'react';
+import { createContext, useContext, ReactNode, useState, useCallback } from 'react';
 import { 
   useAuth as useClerkAuth, 
   useUser, 
@@ -32,8 +32,8 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const { isLoaded, userId, signOut, isSignedIn } = useClerkAuth();
   const { user } = useUser();
-  const { signIn } = useSignIn();
-  const { signUp } = useSignUp();
+  const { signIn, setActive: setSignInActive } = useSignIn();
+  const { signUp, setActive: setSignUpActive } = useSignUp();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -41,8 +41,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const email = user?.primaryEmailAddress?.emailAddress || null;
   const profileImageUrl = user?.imageUrl || null;
 
-  const login = async (email: string, password: string, rememberMe: boolean = false) => {
-    if (!signIn) {
+  const login = async (email: string, password: string, _rememberMe: boolean = false) => {
+    if (!signIn || !setSignInActive) {
       setError("Sign in functionality not available");
       return;
     }
@@ -56,23 +56,33 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       });
       
       if (result.status === "complete") {
-        // The status is complete, the user is signed in
-        // Use window.location for navigation since we're in a provider
+        await setSignInActive({ session: result.createdSessionId });
         window.location.href = "/prediction";
+      } else if (result.status === "needs_second_factor") {
+        const hasEmailCode = result.supportedSecondFactors?.some(
+          (factor) => factor.strategy === "email_code"
+        );
+        if (hasEmailCode) {
+          await signIn.prepareSecondFactor({ strategy: "email_code" });
+          localStorage.setItem('pendingSignIn2FA', JSON.stringify({ email }));
+          window.location.href = "/verify?mode=signin";
+        } else {
+          setError("Additional verification is required. Please check your Clerk security settings.");
+        }
       } else {
-        // Handle other status cases, like "needs_factor_2"
         console.log("Login needs additional steps:", result);
+        setError(`Sign in incomplete (${result.status}). Please try again.`);
       }
     } catch (err: any) {
       console.error("Login error:", err);
-      setError(err.message || "Failed to sign in");
+      setError(err.errors?.[0]?.longMessage || err.errors?.[0]?.message || err.message || "Failed to sign in");
     } finally {
       setIsLoading(false);
     }
   };
 
   const register = async (fullName: string, email: string, password: string) => {
-    if (!signUp) {
+    if (!signUp || !setSignUpActive) {
       setError("Sign up functionality not available");
       return;
     }
@@ -87,7 +97,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       });
       
       if (result.status === "complete") {
-        // The status is complete, redirect to the prediction
+        await setSignUpActive({ session: result.createdSessionId });
         window.location.href = "/prediction";
       } else if (result.status === "missing_requirements" && 
                  result.unverifiedFields.includes("email_address")) {
@@ -111,16 +121,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
     } catch (err: any) {
       console.error("Registration error:", err);
-      setError(err.message || "Failed to sign up");
+      setError(err.errors?.[0]?.longMessage || err.errors?.[0]?.message || err.message || "Failed to sign up");
     } finally {
       setIsLoading(false);
     }
   };
 
-  const resetAuthState = () => {
+  const resetAuthState = useCallback(() => {
     setError(null);
     setIsLoading(false);
-  };
+  }, []);
 
   return (
     <AuthContext.Provider

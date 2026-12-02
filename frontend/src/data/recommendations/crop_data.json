@@ -128,7 +128,7 @@
     "description": "Cabbage is a cool-season leafy vegetable forming dense heads. High in vitamin K and C."
   },
   "carrot": {
-    "image": "https://diy.sndimg.com/content/dam/images/diy/fullset/2018/5/3/0/shutterstock_97404485_Iakov-Filimonov_harvested-carrots.jpg.rend.hgtvcom.1280.853.suffix/1525379049839.jpeg",
+    "image": "https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?auto=format&fit=crop&w=800&q=80",
     "growingConditions": {
       "Temperature": "15-20°C",
       "Rainfall": "500-800mm",
@@ -160,20 +160,20 @@
     "description": "Cauliflower is a cool-season crop grown for its edible white curd. Requires consistent moisture."
   },
   "clusterbeans": {
-    "image": "https://th.bing.com/th/id/R.e202a7d3096d6d897fa9de4009e783bf?rik=KYoNw6iNNzzgZw&riu=http%3a%2f%2fwww.hdsfoods.co.uk%2fwp-content%2fuploads%2f2014%2f01%2fguwar-cluster-beans.png&ehk=HbUvcYe8uzybxSN02M2w57llCYf8ETKKJdb02lMm2LM%3d&risl=&pid=ImgRaw&r=0",
+    "image": "https://5.imimg.com/data5/AX/HV/MY-10247618/cluster-beans-1000x1000.jpg",
     "growingConditions": {
       "Temperature": "25-35°C",
-      "Rainfall": "400-600mm",
-      "Growth Period": "60-70 days to harvest",
+      "Rainfall": "300-500mm",
+      "Growth Period": "90-120 days",
       "Optimal pH": "6.5-7.5"
     },
     "soilRequirements": {
       "nitrogen": "20-30 kg/ha",
-      "phosphorus": "15-20 kg/ha",
+      "phosphorus": "30-40 kg/ha",
       "potassium": "20-30 kg/ha",
       "ph": "6.5-7.5"
     },
-    "description": "Cluster beans (guar) are drought-resistant legumes used as vegetables or for gum production. Tolerates poor soils."
+    "description": "Cluster beans, or guar, are drought-tolerant legumes used for their seeds and as green manure."
   },
   "coconut": {
     "image": "https://foodprint.org/wp-content/uploads/2018/10/AdobeStock_210031864-e1539129752858.jpeg",
@@ -272,7 +272,7 @@
     "description": "Bengal gram (chickpea) is a drought-tolerant pulse crop high in protein. Fixes nitrogen in soil."
   },
   "jowar": {
-    "image": "https://www.healthifyme.com/blog/wp-content/uploads/2017/01/Jowar-2-1.jpg",
+    "image": "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=800&q=80",
     "growingConditions": {
       "Temperature": "25-32°C",
       "Rainfall": "400-600mm",
@@ -288,20 +288,20 @@
     "description": "Jowar (sorghum) is a drought-resistant cereal grain used for food, fodder, and biofuel. Tolerates poor soils."
   },
   "wheat": {
-    "image": "https://wallup.net/wp-content/uploads/2016/07/19/21149-field-sunset-macro-wheat-depth_of_field.jpg",
+    "image": "https://foodgardening.mequoda.com/wp-content/uploads/2021/05/Wheat-grown-in-open-ground.jpg",
     "growingConditions": {
-      "Temperature": "15-24°C (optimal for growth)",
-      "Rainfall": "500-800mm (annual, well-distributed)",
-      "Growth Period": "90-120 days (spring wheat), 180-250 days (winter wheat)",
+      "Temperature": "10-24°C",
+      "Rainfall": "450-650mm",
+      "Growth Period": "100-130 days (spring wheat), 180-250 days (winter wheat)",
       "Optimal pH": "6.0-7.5"
     },
     "soilRequirements": {
       "nitrogen": "100-150 kg/ha",
-      "phosphorus": "40-60 kg/ha",
-      "potassium": "80-120 kg/ha",
+      "phosphorus": "50-70 kg/ha",
+      "potassium": "30-50 kg/ha",
       "ph": "6.0-7.5"
     },
-    "description": "Wheat is a staple cereal crop grown globally for its grain, used in flour production. It includes winter and spring varieties, with winter wheat planted in fall and harvested in early summer, while spring wheat is planted in spring and harvested in late summer. Wheat is highly adaptable but thrives in temperate climates with well-drained soils."
+    "description": "Wheat is a staple cereal crop that grows well in temperate regions with well-drained soils."
   },
   "paddy": {
     "image": "https://images.unsplash.com/photo-1599328580087-15c9dab481f3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=MnwxMjA3fDB8MXxzZWFyY2h8M3x8cGFkZHklMjBmaWVsZHx8MHx8fHwxNjI4ODEzNTk3&ixlib=rb-1.2.1&q=80&w=1080",
@@ -336,7 +336,7 @@
     "description": "Lentil is a protein-rich pulse crop that improves soil fertility through nitrogen fixation."
   },
   "rice": {
-    "image": "https://maharanirice.in/wp-content/uploads/2022/03/How-can-I-start-my-own-rice-export-business.jpg",
+    "image": "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=800&q=80",
     "growingConditions": {
       "Temperature": "20-37°C",
       "Rainfall": "1000-2000mm",
@@ -352,7 +352,7 @@
     "description": "Rice is the world's most important staple food crop, typically grown in flooded paddies."
   },
   "cucumber": {
-    "image": "https://www.greengardentribe.com/wp-content/uploads/2021/07/shutterstock_794145808-scaled.jpg",
+    "image": "https://images.unsplash.com/photo-1604977042946-1eecc30f269e?auto=format&fit=crop&w=800&q=80",
     "growingConditions": {
       "Temperature": "18-30°C",
       "Rainfall": "600-1000mm",
@@ -448,7 +448,7 @@
     "description": "Pumpkin is a warm-season vine crop grown for its large, nutritious fruits."
   },
   "raddish": {
-    "image": "https://i0.wp.com/infoyoushouldknow.net/wp-content/uploads/2017/07/Raddish.jpg",
+    "image": "https://images.unsplash.com/photo-1593105544559-ecb03bf76f82?auto=format&fit=crop&w=800&q=80",
     "growingConditions": {
       "Temperature": "10-18°C",
       "Rainfall": "350-500mm",
@@ -528,7 +528,7 @@
     "description": "Mustard is an oilseed crop grown for its seeds and leaves."
   },
   "garlic": {
-    "image": "https://www.businessinsider.in/photo/78396130/5-health-benefits-of-garlic-and-how-much-to-add-to-your-diet.jpg?imgsize=100599",
+    "image": "https://images.unsplash.com/photo-1540148426945-6cf22a6b2383?auto=format&fit=crop&w=800&q=80",
     "growingConditions": {
       "Temperature": "13-24°C",
       "Rainfall": "400-600mm",
@@ -608,7 +608,7 @@
     "description": "Red gram (pigeon pea) is a drought-resistant pulse crop, high in protein and fixes nitrogen in soil."
   },
   "maize": {
-    "image": "https://www.agro.basf.co.ke/common/crops/corn_1540x866.jpg",
+    "image": "https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=800&q=80",
     "growingConditions": {
       "Temperature": "18-27°C",
       "Rainfall": "500-800mm",
@@ -624,7 +624,7 @@
     "description": "Maize is a staple cereal crop used for food, feed, and industrial purposes. Requires well-drained fertile soils."
   },
   "drychillies": {
-    "image": "https://horticulture.co.uk/wp-content/uploads/2021/05/drychillies-header.jpg",
+    "image": "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=800&q=80",
     "growingConditions": {
       "Temperature": "20-30°C",
       "Rainfall": "600-1200mm",
@@ -672,7 +672,7 @@
     "description": "Capsicum (bell pepper) is a warm-season vegetable rich in vitamins A and C. Prefers well-drained loamy soils."
   },
   "guar": {
-    "image": "https://www.guarresources.com/wp-content/uploads/2020/09/Guar-Resources-Guar-Field-Beans-1200x800.jpeg",
+    "image": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=800&q=80",
     "growingConditions": {
       "Temperature": "25-35°C",
       "Rainfall": "400-600mm",
@@ -736,7 +736,7 @@
     "description": "Castor seed is an oilseed crop grown for industrial uses. Requires well-drained soils and warm temperatures."
   },
   "coriander": {
-    "image": "https://horticulture.co.uk/wp-content/uploads/2021/04/coriander-header-1600x784.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Koriander_%28Coriandrum_sativum%29_Bl%C3%A4tter--_Josef_Schlaghecken.jpg/960px-Koriander_%28Coriandrum_sativum%29_Bl%C3%A4tter--_Josef_Schlaghecken.jpg",
     "growingConditions": {
       "Temperature": "15-25°C",
       "Rainfall": "300-500mm",
@@ -752,7 +752,7 @@
     "description": "Coriander is an aromatic herb used for leaves and seeds. Prefers cool weather and well-drained soils."
   },
   "cowpea": {
-    "image": "https://afrimash.com/wp-content/uploads/2021/08/Cowpea-Seed-1.jpg",
+    "image": "https://images.unsplash.com/photo-1551462147-37885acc36f1?auto=format&fit=crop&w=800&q=80",
     "growingConditions": {
       "Temperature": "25-35°C",
       "Rainfall": "600-1000mm",
@@ -768,7 +768,7 @@
     "description": "Cowpea is a drought-tolerant legume used for vegetable and fodder. Improves soil fertility through nitrogen fixation."
   },
   "drumstick": {
-    "image": "https://www.healthifyme.com/blog/wp-content/uploads/2022/03/shutterstock_1663988527-1-1024x682.jpg",
+    "image": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80",
     "growingConditions": {
       "Temperature": "25-35°C",
       "Rainfall": "800-1200mm",
@@ -784,9 +784,9 @@
     "description": "Drumstick (moringa) is a fast-growing tree valued for its nutritious leaves and pods. Drought-resistant."
   },
   "elephantyam": {
-    "image": "https://i1.wp.com/www.theayurveda.org/wp-content/uploads/2016/10/Elephant-foot-yam.png?fit=800%2C525&ssl=1",
+    "image": "https://as1.ftcdn.net/v2/jpg/03/57/47/38/1000_F_357473866_5txsGmJVZ2b3ttZG2Ah8pDTeZ1QLqSZm.jpg",
     "growingConditions": {
-      "Temperature": "20-30°C",
+      "Temperature": "25-35°C",
       "Rainfall": "1500-2000mm",
       "Growth Period": "8-10 months",
       "Optimal pH": "5.5-6.5"
@@ -797,10 +797,10 @@
       "potassium": "100-150 kg/ha",
       "ph": "5.5-6.5"
     },
-    "description": "Elephant yam is a tropical tuber crop grown for its starchy corms. Thrives in humid conditions."
+    "description": "Elephant yam is a tropical tuber crop with large corms. Thrives in humid conditions and requires well-drained, fertile soil."
   },
   "ginger": {
-    "image": "https://foodrevolution.org/wp-content/uploads/blog-featured-ginger_benefits-20171220-1630.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Zingiber_officinale_fresh_rhizome.JPG/960px-Zingiber_officinale_fresh_rhizome.JPG",
     "growingConditions": {
       "Temperature": "20-30°C",
       "Rainfall": "1500-3000mm",
@@ -912,7 +912,7 @@
     "description": "Surat beans, also known as broad beans, are cool-season legumes that improve soil fertility through nitrogen fixation."
   },
   "sweetpotato": {
-    "image": "https://girlssoccernetwork.com/wp-content/uploads/2020/11/sweet-potato-resized.jpeg",
+    "image": "https://images.unsplash.com/photo-1590868309235-ea34bed7bd7f?auto=format&fit=crop&w=800&q=80",
     "growingConditions": {
       "Temperature": "29-35°C",
       "Rainfall": "750-1000mm",
@@ -928,7 +928,7 @@
     "description": "Sweet potato is a warm-season root crop that thrives in humid conditions and well-drained soils."
   },
   "tinda": {
-    "image": "https://www.netmeds.com/images/cms/wysiwyg/blog/2020/04/1586508650_Tinda_big_1.jpg",
+    "image": "https://images.unsplash.com/photo-1598025362874-49480e049c76?auto=format&fit=crop&w=800&q=80",
     "growingConditions": {
       "Temperature": "25-35°C",
       "Rainfall": "500-700mm",
@@ -942,22 +942,6 @@
       "ph": "6.5-7.5"
     },
     "description": "Tinda, or round gourd, is a warm-season vegetable that prefers sandy loam soils rich in organic matter."
-  },
-  "clusterbeans": {
-    "image": "https://5.imimg.com/data5/AX/HV/MY-10247618/cluster-beans-1000x1000.jpg",
-    "growingConditions": {
-      "Temperature": "25-35°C",
-      "Rainfall": "300-500mm",
-      "Growth Period": "90-120 days",
-      "Optimal pH": "6.5-7.5"
-    },
-    "soilRequirements": {
-      "nitrogen": "20-30 kg/ha",
-      "phosphorus": "30-40 kg/ha",
-      "potassium": "20-30 kg/ha",
-      "ph": "6.5-7.5"
-    },
-    "description": "Cluster beans, or guar, are drought-tolerant legumes used for their seeds and as green manure."
   },
   "cotton": {
     "image": "https://images.unsplash.com/photo-1720723444133-1707028c3e13?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8N3x8Y290dG9uJTIwcGxhbnR8ZW58MHx8MHx8fDA%3D",
@@ -974,22 +958,6 @@
       "ph": "6.0-7.5"
     },
     "description": "Cotton is a fiber crop that thrives in warm climates and well-drained soils."
-  },
-  "wheat": {
-    "image": "https://foodgardening.mequoda.com/wp-content/uploads/2021/05/Wheat-grown-in-open-ground.jpg",
-    "growingConditions": {
-      "Temperature": "10-24°C",
-      "Rainfall": "450-650mm",
-      "Growth Period": "100-130 days (spring wheat), 180-250 days (winter wheat)",
-      "Optimal pH": "6.0-7.5"
-    },
-    "soilRequirements": {
-      "nitrogen": "100-150 kg/ha",
-      "phosphorus": "50-70 kg/ha",
-      "potassium": "30-50 kg/ha",
-      "ph": "6.0-7.5"
-    },
-    "description": "Wheat is a staple cereal crop that grows well in temperate regions with well-drained soils."
   },
   "chholia": {
     "image": "https://4.imimg.com/data4/BY/WW/ANDROID-19632655/product-1000x1000.jpeg",
@@ -1072,7 +1040,7 @@
     "description": "Mint prefers moist, well-drained, and fertile soil. It's best planted in spring or autumn and can tolerate full sun to partial shade. :contentReference[oaicite:4]{index=4}"
   },
   "papaya": {
-    "image": "https://housing.com/news/wp-content/uploads/2022/11/PAPAYA-TREE-FEATURE-compressed.jpg",
+    "image": "https://images.unsplash.com/photo-1517282009859-f000ec3b26fe?auto=format&fit=crop&w=800&q=80",
     "growingConditions": {
       "Temperature": "Thrives in tropical climates; sensitive to frost",
       "Rainfall": "Prefers well-distributed rainfall; avoid waterlogged conditions",
@@ -1168,7 +1136,7 @@
     "description": "Grapes require a temperate climate with a distinct winter dormancy period. They grow best in deep, well-drained loamy soils with good fertility. Proper pruning and canopy management are crucial for high-quality fruit production. "
   },
   "kinnow": {
-    "image": "https://www.thestatesman.com/wp-content/uploads/2017/11/kinnow.jpg",
+    "image": "https://images.unsplash.com/photo-1611080626919-7cf5a9dbab5b?auto=format&fit=crop&w=800&q=80",
     "growingConditions": {
       "Temperature": "Optimal between 25-30°C; sensitive to frost",
       "Rainfall": "Requires moderate rainfall; well-distributed throughout the year",
@@ -1484,7 +1452,7 @@
       "Phosphorus": "Adequate levels; essential for root development",
       "Potassium": "Balanced nutrients required",
       "pH": "6.0-7.5"
-    },  
+    },
     "description": "Watermelon is a warm-season fruit that grows best in sandy loam soils with good drainage and a slightly acidic to neutral pH. It benefits from regular watering and full sun exposure."
   },
   "coconutseed": {
@@ -1552,7 +1520,7 @@
     "description": "Amorphophallus is a genus of flowering plants known for their unique and often large inflorescences. They grow best in fertile, well-drained soils with high organic matter and benefit from regular watering and warm temperatures. Some species have a dormancy period during their growth cycle."
   },
   "ashgourd": {
-    "image": "https://slicesoflime.com/wp-content/uploads/2021/05/What-Is-Ash-Gourd-1024x683-1.jpg",
+    "image": "https://images.unsplash.com/photo-1598025362874-49480e049c76?auto=format&fit=crop&w=800&q=80",
     "growingConditions": {
       "Temperature": "Optimal between 25°C to 35°C (77°F to 95°F); sensitive to frost.",
       "Rainfall": "Requires moderate rainfall; prefers well-drained soils.",
@@ -1568,7 +1536,7 @@
     "description": "Ash gourd, also known as winter melon, is a vine grown for its edible fruit. It thrives in warm climates with moderate rainfall and well-drained soils. The fruit is commonly used in various culinary dishes and traditional medicines."
   },
   "coconutoil": {
-    "image": "https://www.naturalhealthyliving.net/wp-content/uploads/2014/04/coconut-oil.jpg",
+    "image": "https://images.unsplash.com/photo-1588413335367-e49d32c5b50b?auto=format&fit=crop&w=800&q=80",
     "growingConditions": {
       "Temperature": "Coconut palms thrive in tropical climates with temperatures between 27°C to 30°C (81°F to 86°F).",
       "Rainfall": "Require high rainfall; prefer humid conditions.",
@@ -1616,7 +1584,7 @@
     "description": "Cashew nuts are the seeds of the cashew apple, produced by the cashew tree (Anacardium occidentale). The trees grow best in well-drained sandy or sandy loam soils and a warm, humid climate. Cashew cultivation is prominent in tropical regions, providing both nuts for consumption and cashew apples for juice production."
   },
   "peppergarbled": {
-    "image": "https://desolutionsexports.com/wp-content/uploads/2023/10/Mala-Garbled-pepper-scaled.jpg",
+    "image": "https://images.unsplash.com/photo-1509358271058-acd22cc93898?auto=format&fit=crop&w=800&q=80",
     "growingConditions": {
       "Temperature": "Optimal between 25°C to 30°C; sensitive to frost.",
       "Rainfall": "Requires moderate rainfall; prefers well-drained soils.",
@@ -1728,7 +1696,7 @@
     "description": "Sugarcane (Saccharum officinarum) is a tall perennial grass cultivated for its sweet stalks, which are processed to produce sugar, jaggery, and other products. It thrives in tropical and subtropical regions with well-drained, fertile soils."
   },
   "amla": {
-    "image": "https://housing.com/news/wp-content/uploads/2023/01/Amla-trees-compressed.jpg",
+    "image": "https://images.unsplash.com/photo-1615485500704-8e990f9900f7?auto=format&fit=crop&w=800&q=80",
     "growingConditions": {
       "Temperature": "Thrives in tropical and subtropical climates with temperatures between 25°C to 35°C.",
       "Rainfall": "Prefers moderate rainfall; well-distributed throughout the year.",
@@ -1872,7 +1840,7 @@
     "description": "Pear (Pyrus communis) is a sweet, juicy fruit with a characteristic shape and texture. It's consumed fresh and used in various culinary preparations."
   },
   "rajgir": {
-    "image": "",
+    "image": "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=800&q=80",
     "growingConditions": {
       "Temperature": "Optimal between 20°C to 30°C; warm-season crop.",
       "Rainfall": "Requires moderate rainfall; prefers well-drained soils.",
@@ -1904,7 +1872,7 @@
     "description": "Sweet pumpkin varieties are grown for their sweet, dense flesh. They thrive in warm conditions and require well-drained, fertile soil."
   },
   "horsegram": {
-    "image": "https://healthcautions.com/wp-content/uploads/2018/09/horse-gram-1.jpg",
+    "image": "https://images.unsplash.com/photo-1515543237350-b3eea1ec8082?auto=format&fit=crop&w=800&q=80",
     "growingConditions": {
       "Temperature": "20-30°C",
       "Rainfall": "400-600mm",
@@ -2073,7 +2041,7 @@
     },
     "soilRequirements": {
       "nitrogen": "120-150 kg/ha",
-      "phosphorus": "20-30 kg/ha", 
+      "phosphorus": "20-30 kg/ha",
       "potassium": "60-80 kg/ha",
       "ph": "4.5-5.5"
     },
@@ -2144,7 +2112,7 @@
     "description": "Groundnut seeds are used for planting and oil extraction, requiring well-drained sandy loam soils."
   },
   "taramira": {
-    "image": "https://www.mdpi.com/agriculture/agriculture-08-00055/article_deploy/html/images/agriculture-08-00055-g001.png",
+    "image": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80",
     "growingConditions": {
       "Temperature": "15-25°C",
       "Rainfall": "250-400mm",
@@ -2160,7 +2128,7 @@
     "description": "Taramira is a drought-resistant oilseed crop suitable for arid regions."
   },
   "tobacco": {
-    "image": "https://assets.smokingpipes.com/images/blog/posts/2020-November/TobaccoCuts.jpg",
+    "image": "https://images.unsplash.com/photo-1527661591475-527312dd65f5?auto=format&fit=crop&w=800&q=80",
     "growingConditions": {
       "Temperature": "20-30°C",
       "Rainfall": "500-750mm",
@@ -2192,7 +2160,7 @@
     "description": "Tamarind is a long-lived tree producing pods with sweet-sour pulp used in cuisines worldwide."
   },
   "cumbu": {
-    "image": "https://agritech.tnau.ac.in/agriculture/CropProduction/Forage%20Crops/forage-images/fodder%20cumbu.jpg",
+    "image": "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=800&q=80",
     "growingConditions": {
       "Temperature": "25-35°C",
       "Rainfall": "400-600mm",
@@ -2224,7 +2192,7 @@
     "description": "Gingelly oil (sesame oil) is extracted from sesame seeds, valued for its flavor and medicinal properties."
   },
   "varagu": {
-    "image": "https://skyroots.in/wp-content/uploads/2023/02/BLOG23022220.jpg",
+    "image": "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=800&q=80",
     "growingConditions": {
       "Temperature": "25-35°C",
       "Rainfall": "400-600mm",
@@ -2336,7 +2304,7 @@
     "description": "White pumpkin (ash gourd) is grown for its mild-flavored flesh and medicinal properties."
   },
   "plum": {
-    "image": "https://clctreeservices.com/wp-content/uploads/2016/08/Plums_early_morning.jpg",
+    "image": "https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?auto=format&fit=crop&w=800&q=80",
     "growingConditions": {
       "Temperature": "15-25°C",
       "Rainfall": "600-1000mm",
@@ -2368,7 +2336,7 @@
     "description": "Refined sugar is produced by processing sugarcane or sugar beet juice."
   },
   "ghee": {
-    "image": "https://c.ndtvimg.com/2023-03/s9o097a8_ghee_625x300_30_March_23.jpg?im=FaceCrop,algorithm=dnn,width=1200,height=675",
+    "image": "https://images.unsplash.com/photo-1628088062854-d1870b4553da?auto=format&fit=crop&w=800&q=80",
     "growingConditions": {
       "Temperature": "Processing temp 110-120°C",
       "Rainfall": "N/A (Processed product)",
@@ -2400,7 +2368,7 @@
     "description": "Amorphophallus is a tropical tuber crop grown for its starchy corms. Requires well-drained, fertile soil and regular watering."
   },
   "chickpea": {
-    "image": "https://diygarden.co.uk/wp-content/uploads/2021/05/Chickpeas-Plant.jpg",
+    "image": "https://images.unsplash.com/photo-1515543237350-b3eea1ec8082?auto=format&fit=crop&w=800&q=80",
     "growingConditions": {
       "Temperature": "20-25°C",
       "Rainfall": "600-1000mm",
@@ -2430,22 +2398,6 @@
       "ph": "6.0-6.5"
     },
     "description": "Coffee is a perennial crop grown for its beans. Requires shade, well-drained soils, and specific altitude conditions."
-  },
-  "elephantyam": {
-    "image": "https://as1.ftcdn.net/v2/jpg/03/57/47/38/1000_F_357473866_5txsGmJVZ2b3ttZG2Ah8pDTeZ1QLqSZm.jpg",
-    "growingConditions": {
-      "Temperature": "25-35°C",
-      "Rainfall": "1500-2000mm",
-      "Growth Period": "8-10 months",
-      "Optimal pH": "5.5-6.5"
-    },
-    "soilRequirements": {
-      "nitrogen": "80-100 kg/ha",
-      "phosphorus": "50-60 kg/ha",
-      "potassium": "100-150 kg/ha",
-      "ph": "5.5-6.5"
-    },
-    "description": "Elephant yam is a tropical tuber crop with large corms. Thrives in humid conditions and requires well-drained, fertile soil."
   },
   "fish": {
     "image": "https://sakyfoods.com/wp-content/uploads/2022/12/rohu-fish-Who-round-scaled.jpg",
@@ -2496,7 +2448,7 @@
     "description": "Maida is refined wheat flour produced by milling wheat and removing the bran. Used in making breads and pastries."
   },
   "mothbeans": {
-    "image": "https://www.vogueitude.com/wp-content/uploads/2021/05/requirements-to-grow-moth-beans-1568x882.jpg",
+    "image": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80",
     "growingConditions": {
       "Temperature": "25-35°C",
       "Rainfall": "500-750mm",
@@ -2512,7 +2464,7 @@
     "description": "Moth beans are drought-resistant legumes adapted to arid conditions. Fix nitrogen in soil."
   },
   "mungbean": {
-    "image": "https://images.picxy.com/cache/2020/12/18/aa97624a3d68e8626349358b5a6d3519.jpg",
+    "image": "https://images.unsplash.com/photo-1592394533824-9440e5d68530?auto=format&fit=crop&w=800&q=80",
     "growingConditions": {
       "Temperature": "25-35°C",
       "Rainfall": "600-800mm",
@@ -2544,7 +2496,7 @@
     "description": "Pigeon peas are drought-resistant legumes that improve soil fertility. Important protein source in many regions."
   },
   "seam": {
-    "image": "",
+    "image": "https://images.unsplash.com/photo-1590779033100-9f60a05a013d?auto=format&fit=crop&w=800&q=80",
     "growingConditions": {
       "Temperature": "20-30°C",
       "Rainfall": "600-1000mm",

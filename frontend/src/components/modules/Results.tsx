@@ -407,7 +407,21 @@ export const Results = () => {
 
   const [weatherForecast, setWeatherForecast] = useState<WeatherDay[]>([]);
   const [isWeatherLoading, setIsWeatherLoading] = useState(true);
-  const [weatherLocation, setWeatherLocation] = useState("New York"); // Default location
+  const [weatherLocation, setWeatherLocation] = useState("Madanapalle, IN");
+  const [statusNotice, setStatusNotice] = useState<{
+    type: "success" | "info" | "error";
+    message: string;
+  } | null>(null);
+
+  const showNotice = (
+    message: string,
+    type: "success" | "info" | "error" = "info"
+  ) => {
+    setStatusNotice({ message, type });
+    setTimeout(() => {
+      setStatusNotice((prev) => (prev?.message === message ? null : prev));
+    }, 3500);
+  };
 
   const [selectedCrop, setSelectedCrop] = useState<string | null>(null);
   const [comparedCrops, setComparedCrops] = useState<string[]>([]);
@@ -502,88 +516,22 @@ export const Results = () => {
     fetchWeatherData();
   }, []); // Empty dependency array means this runs once when component mounts
 
-  // Standalone weather data fetching function
+  // Standalone weather data fetching function (defaults to live Madanapalle weather)
   const fetchWeatherData = async () => {
     setIsWeatherLoading(true);
 
     try {
-      // Default to Madanapalle
       setWeatherLocation("Madanapalle, IN");
+      const forecastURL = `https://api.openweathermap.org/data/2.5/forecast?lat=13.5517&lon=78.4948&appid=${API_KEY}`;
+      const forecastResponse = await fetch(forecastURL);
 
-      // Mock data with styling that matches the design
-      const today = new Date();
-      const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-      
-      setWeatherForecast([
-        {
-          day: "Today",
-          date: today.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
-          temp: 35,
-          condition: "Scattered Clouds",
-          icon: (
-            <svg
-              className="h-6 w-6 text-blue-300"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              stroke="none"
-            >
-              <path d="M4 11.9c0-1.7 1.3-3 3-3 .7 0 1.3.2 1.8.6.5-1.9 2.2-3.4 4.2-3.4 2.4 0 4.4 2 4.4 4.4 0 .3 0 .7-.1 1 .1 0 .3-.1.4-.1 1.7 0 3 1.3 3 3s-1.3 3-3 3H7c-1.7 0-3-1.3-3-3z" />
-            </svg>
-          ),
-          humidity: 16,
-        },
-        {
-          day: "Tomorrow",
-          date: new Date(today.getTime() + 24 * 60 * 60 * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
-          temp: 34,
-          condition: "Clear Sky",
-          icon: (
-            <svg
-              className="h-6 w-6 text-yellow-400"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              stroke="none"
-            >
-              <path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-            </svg>
-          ),
-          humidity: 15,
-        },
-        {
-          day: days[(today.getDay() + 2) % 7],
-          date: new Date(today.getTime() + 2 * 24 * 60 * 60 * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
-          temp: 36,
-          condition: "Clear Sky",
-          icon: (
-            <svg
-              className="h-6 w-6 text-yellow-400"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              stroke="none"
-            >
-              <path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-            </svg>
-          ),
-          humidity: 12,
-        },
-        {
-          day: days[(today.getDay() + 3) % 7],
-          date: new Date(today.getTime() + 3 * 24 * 60 * 60 * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
-          temp: 33,
-          condition: "Few Clouds",
-          icon: (
-            <svg
-              className="h-6 w-6 text-blue-300"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              stroke="none"
-            >
-              <path d="M4 11.9c0-1.7 1.3-3 3-3 .7 0 1.3.2 1.8.6.5-1.9 2.2-3.4 4.2-3.4 2.4 0 4.4 2 4.4 4.4 0 .3 0 .7-.1 1 .1 0 .3-.1.4-.1 1.7 0 3 1.3 3 3s-1.3 3-3 3H7c-1.7 0-3-1.3-3-3z" />
-            </svg>
-          ),
-          humidity: 20,
-        },
-      ]);
+      if (!forecastResponse.ok) {
+        throw new Error(`Weather API responded with status: ${forecastResponse.status}`);
+      }
+
+      const forecastData = await forecastResponse.json();
+      const processedForecast = processWeatherData(forecastData.list);
+      setWeatherForecast(processedForecast.slice(0, 4));
     } catch (error) {
       console.error("Error fetching weather data:", error);
     } finally {
@@ -616,12 +564,17 @@ export const Results = () => {
         tomorrow.setDate(tomorrow.getDate() + 1);
 
         if (date.toDateString() === today.toDateString()) {
-          day = "Tomorrow";
+          day = "Today";
         } else if (date.toDateString() === tomorrow.toDateString()) {
           day = "Tomorrow";
         } else {
           day = date.toLocaleDateString("en-US", { weekday: "long" });
         }
+
+        const formattedCondition = item.weather[0].description.replace(
+          /\b\w/g,
+          (c: string) => c.toUpperCase()
+        );
 
         dailyForecasts.push({
           day,
@@ -630,7 +583,7 @@ export const Results = () => {
             day: "numeric",
           }),
           temp: Math.round(item.main.temp - 273.15), // Convert Kelvin to Celsius
-          condition: item.weather[0].description,
+          condition: formattedCondition,
           icon: getWeatherIcon(item.weather[0].description),
           humidity: item.main.humidity,
           wind: item.wind.speed,
@@ -716,15 +669,439 @@ export const Results = () => {
   };
 
   const handleDownload = () => {
-    alert("Report downloaded!");
-  };
+    const cropName = recommendedCrop.name || "N/A";
+    const info = (cropData as Record<string, any>)[cropName.toLowerCase()] || {};
+    const soilReqs = info.soilRequirements || {};
+    const growingConds = info.growingConditions || {};
+    const cropImg = recommendedCrop.image || info.image || "";
 
-  const handleSave = () => {
-    alert("Result saved!");
-  };
+    const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Crop Recommendation Report — ${cropName}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --emerald-950: #052e16;
+    --emerald-900: #14532d;
+    --emerald-700: #15803d;
+    --emerald-600: #16a34a;
+    --emerald-100: #dcfce7;
+    --emerald-50: #f0fdf4;
+    --slate-900: #0f172a;
+    --slate-700: #334155;
+    --slate-500: #64748b;
+    --slate-200: #e2e8f0;
+    --slate-100: #f1f5f9;
+    --canvas: #f5f7f6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--canvas);
+    color: var(--slate-900);
+    margin: 0;
+    padding: 40px 20px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+  .page {
+    max-width: 920px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(5, 46, 22, 0.08), 0 2px 8px rgba(15, 23, 42, 0.04);
+    border: 1px solid #e4ebe7;
+  }
+  .topbar {
+    position: relative;
+    background: linear-gradient(135deg, #052e16 0%, #14532d 55%, #15803d 100%);
+    color: #ffffff;
+    padding: 32px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    overflow: hidden;
+  }
+  .topbar::after {
+    content: "";
+    position: absolute;
+    right: -60px;
+    top: -60px;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0) 70%);
+    pointer-events: none;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: #bbf7d0;
+    margin-bottom: 6px;
+  }
+  .brand-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; }
+  .title {
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    margin: 0;
+    letter-spacing: -0.025em;
+  }
+  .meta { text-align: right; font-size: 13px; color: rgba(255,255,255,0.88); position: relative; z-index: 1; }
+  .print-btn {
+    margin-top: 10px;
+    background: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(8px);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .print-btn:hover { background: rgba(255, 255, 255, 0.24); }
+  .content { padding: 36px 40px; }
 
-  const handleShare = () => {
-    alert("Link copied to clipboard!");
+  .hero {
+    display: flex;
+    gap: 28px;
+    align-items: center;
+    background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);
+    border: 1px solid #bbf7d0;
+    border-radius: 18px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .hero-img-wrap {
+    position: relative;
+    flex-shrink: 0;
+  }
+  .hero img {
+    width: 152px;
+    height: 152px;
+    object-fit: cover;
+    border-radius: 14px;
+    border: 3px solid #ffffff;
+    box-shadow: 0 10px 24px rgba(20, 83, 45, 0.14);
+    display: block;
+  }
+  .hero-tag {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--emerald-700);
+    margin-bottom: 4px;
+  }
+  .hero-title-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .crop-name {
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    text-transform: capitalize;
+    margin: 0;
+    color: var(--emerald-950);
+    letter-spacing: -0.02em;
+  }
+  .match-pill {
+    background: linear-gradient(135deg, #16a34a, #15803d);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 5px 14px;
+    border-radius: 999px;
+    box-shadow: 0 4px 10px rgba(22, 163, 74, 0.25);
+  }
+  .hero-desc { margin: 10px 0 0; font-size: 14.5px; color: var(--slate-700); }
+
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .kpi {
+    background: #fafcfb;
+    border: 1px solid #e4ebe7;
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .kpi-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--slate-500); }
+  .kpi-val { font-family: "Plus Jakarta Sans", sans-serif; font-size: 17px; font-weight: 700; color: var(--slate-900); margin-top: 4px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-bottom: 24px; }
+  .panel {
+    border: 1px solid #e4ebe7;
+    border-radius: 16px;
+    padding: 22px 24px;
+    background: #ffffff;
+  }
+  h2 {
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 15.5px;
+    font-weight: 700;
+    margin: 0 0 16px;
+    color: var(--slate-900);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    letter-spacing: -0.01em;
+  }
+  h2::before {
+    content: "";
+    width: 4px;
+    height: 18px;
+    border-radius: 4px;
+    background: linear-gradient(180deg, #22c55e, #15803d);
+    display: inline-block;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--slate-100); }
+  th { color: var(--slate-500); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+  td:nth-child(2) { font-weight: 600; color: var(--slate-900); }
+  tr:last-child td { border-bottom: none; }
+  .opt-pill {
+    display: inline-block;
+    background: var(--emerald-50);
+    color: var(--emerald-900);
+    border: 1px solid #bbf7d0;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .alt-list { display: grid; gap: 12px; }
+  .alt-row { display: grid; grid-template-columns: 32px 130px 1fr 52px; align-items: center; gap: 12px; font-size: 14px; }
+  .alt-rank {
+    width: 26px; height: 26px; border-radius: 8px;
+    background: var(--slate-100); color: var(--slate-700);
+    font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .alt-name { font-weight: 600; text-transform: capitalize; }
+  .bar-bg { height: 10px; background: var(--slate-100); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, #4ade80, #16a34a); border-radius: 999px; }
+  .alt-pct { font-weight: 700; color: var(--emerald-900); text-align: right; }
+
+  .timeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
+  .stage {
+    border: 1px solid #e4ebe7;
+    border-radius: 12px;
+    padding: 14px 16px;
+    background: #fafcfb;
+  }
+  .stage-num { font-size: 11px; font-weight: 700; color: var(--emerald-600); letter-spacing: 0.08em; }
+  .stage-name { font-weight: 700; font-size: 13.5px; color: var(--slate-900); margin-top: 2px; }
+  .stage-dur {
+    display: inline-block;
+    font-size: 11px;
+    background: var(--emerald-100);
+    color: var(--emerald-900);
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin: 6px 0 8px;
+  }
+  .stage-desc { font-size: 12.5px; color: var(--slate-500); line-height: 1.5; }
+
+  .rec-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .rec-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--slate-700);
+    background: #fafcfb;
+    border: 1px solid #eef2ef;
+    padding: 10px 14px;
+    border-radius: 10px;
+  }
+  .rec-check {
+    width: 20px; height: 20px; border-radius: 50%;
+    background: var(--emerald-100); color: var(--emerald-700);
+    font-size: 12px; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 1px;
+  }
+
+  .footer {
+    border-top: 1px solid #e4ebe7;
+    padding: 18px 40px;
+    font-size: 12px;
+    color: var(--slate-500);
+    display: flex;
+    justify-content: space-between;
+    background: #fafcfb;
+  }
+
+  @media (max-width: 720px) {
+    .content { padding: 24px 20px; }
+    .topbar { padding: 24px 20px; flex-direction: column; align-items: flex-start; }
+    .meta { text-align: left; }
+    .hero { flex-direction: column; text-align: center; }
+    .hero-title-row { justify-content: center; }
+    .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    .grid-2 { grid-template-columns: 1fr; }
+    .footer { flex-direction: column; gap: 6px; padding: 16px 20px; }
+  }
+  @media print {
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body { background: #ffffff; padding: 0; }
+    .page { box-shadow: none; border: none; border-radius: 0; }
+    .no-print { display: none !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <div>
+        <div class="brand"><span class="brand-dot"></span> AgroPredicta • Precision Agriculture</div>
+        <h1 class="title">Crop Recommendation Report</h1>
+      </div>
+      <div class="meta">
+        <div>${new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })} • ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</div>
+        <button class="print-btn no-print" onclick="window.print()">Print / Save as PDF</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="hero">
+        ${cropImg ? `<div class="hero-img-wrap"><img src="${cropImg}" alt="${cropName}" /></div>` : ""}
+        <div>
+          <div class="hero-tag">Top Recommended Crop</div>
+          <div class="hero-title-row">
+            <h2 class="crop-name" style="margin:0;">${cropName}</h2>
+            <span class="match-pill">${recommendedCrop.match}% Overall Match</span>
+          </div>
+          ${info.description ? `<p class="hero-desc">${info.description}</p>` : ""}
+        </div>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi">
+          <div class="kpi-label">Suitability</div>
+          <div class="kpi-val">${recommendedCrop.match}% Match</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Ideal Temperature</div>
+          <div class="kpi-val">${growingConds.Temperature || "—"}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Water / Rainfall</div>
+          <div class="kpi-val">${growingConds.Rainfall || "—"}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Growth Cycle</div>
+          <div class="kpi-val">${growingConds["Growth Period"] || "—"}</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h2>Soil Test Analysis</h2>
+          <table>
+            <tr><th>Parameter</th><th>Measured</th><th>Optimal Range</th></tr>
+            <tr><td>Nitrogen (N)</td><td>${soilTestResults.nitrogen} kg/ha</td><td><span class="opt-pill">${soilReqs.nitrogen || "—"}</span></td></tr>
+            <tr><td>Phosphorus (P)</td><td>${soilTestResults.phosphorus} kg/ha</td><td><span class="opt-pill">${soilReqs.phosphorus || "—"}</span></td></tr>
+            <tr><td>Potassium (K)</td><td>${soilTestResults.potassium} kg/ha</td><td><span class="opt-pill">${soilReqs.potassium || "—"}</span></td></tr>
+            <tr><td>Soil pH</td><td>${soilTestResults.ph}</td><td><span class="opt-pill">${soilReqs.ph || "—"}</span></td></tr>
+          </table>
+        </div>
+
+        <div class="panel">
+          <h2>Optimal Growing Conditions</h2>
+          <table>
+            <tr><th>Condition</th><th>Requirement</th></tr>
+            <tr><td>Temperature</td><td>${growingConds.Temperature || "—"}</td></tr>
+            <tr><td>Rainfall</td><td>${growingConds.Rainfall || "—"}</td></tr>
+            <tr><td>Growth Period</td><td>${growingConds["Growth Period"] || "—"}</td></tr>
+            <tr><td>Optimal pH</td><td>${growingConds["Optimal pH"] || "—"}</td></tr>
+          </table>
+        </div>
+      </div>
+
+      ${alternativeCrops.length > 0 ? `
+      <div class="panel" style="margin-bottom:24px;">
+        <h2>Alternative Crop Matches</h2>
+        <div class="alt-list">
+          ${alternativeCrops
+            .map(
+              (c, idx) => `
+          <div class="alt-row">
+            <span class="alt-rank">#${idx + 2}</span>
+            <span class="alt-name">${c.name}</span>
+            <div class="bar-bg"><div class="bar-fill" style="width:${Math.min(100, Math.max(0, c.match))}%"></div></div>
+            <span class="alt-pct">${c.match}%</span>
+          </div>`
+            )
+            .join("")}
+        </div>
+      </div>` : ""}
+
+      ${timeline.length > 0 ? `
+      <div class="panel" style="margin-bottom:24px;">
+        <h2>Cultivation Timeline</h2>
+        <div class="timeline">
+          ${timeline
+            .map(
+              (t, idx) => `
+          <div class="stage">
+            <div class="stage-num">STAGE ${String(idx + 1).padStart(2, "0")}</div>
+            <div class="stage-name">${t.stage}</div>
+            <div class="stage-dur">${t.duration}</div>
+            <div class="stage-desc">${t.description}</div>
+          </div>`
+            )
+            .join("")}
+        </div>
+      </div>` : ""}
+
+      ${growingRecommendations.length > 0 ? `
+      <div class="panel">
+        <h2>Actionable Recommendations</h2>
+        <ul class="rec-list">
+          ${growingRecommendations
+            .map(
+              (r) => `<li class="rec-item"><span class="rec-check">✓</span><span>${r}</span></li>`
+            )
+            .join("")}
+        </ul>
+      </div>` : ""}
+    </div>
+
+    <div class="footer">
+      <span>AgroPredicta — Crop Prediction System</span>
+      <span>Machine Learning Soil &amp; Climate Advisory Report</span>
+    </div>
+  </div>
+</body>
+</html>`;
+
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `crop-prediction-${cropName.toLowerCase()}.html`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showNotice("Formatted HTML report downloaded!", "success");
   };
 
   // Helper function to get condition icon
@@ -820,25 +1197,7 @@ export const Results = () => {
       navigator.geolocation.getCurrentPosition(
         async (position) => {
           try {
-            // Check if the coordinates are near Madanapalle (within ~10km radius)
-            const madanapalleLatitude = 13.5517;
-            const madanapalleLongitude = 78.4948;
-            const distance = calculateDistance(
-              position.coords.latitude,
-              position.coords.longitude,
-              madanapalleLatitude,
-              madanapalleLongitude
-            );
-
-            // If within 10km of Madanapalle, use Madanapalle coordinates
-            if (distance <= 10) {
-              setWeatherLocation("Madanapalle, IN");
-              // Use the mock data for Madanapalle
-              await fetchWeatherData();
-              return;
-            }
-
-            // Otherwise, fetch data for the actual location
+            // Fetch live weather data for the user's actual coordinates
             const { latitude, longitude } = position.coords;
             const geocodeURL = `https://api.openweathermap.org/geo/1.0/reverse?lat=${latitude}&lon=${longitude}&limit=1&appid=${API_KEY}`;
             const geocodeResponse = await fetch(geocodeURL);
@@ -874,15 +1233,17 @@ export const Results = () => {
         },
         (error) => {
           console.error("Error getting location:", error);
-          alert(
-            "Could not get your location. Using default location (Madanapalle)."
+          showNotice(
+            "Could not get your location. Using default location (Madanapalle).",
+            "info"
           );
           fetchWeatherData();
         }
       );
     } else {
-      alert(
-        "Geolocation is not supported by your browser. Using default location (Madanapalle)."
+      showNotice(
+        "Geolocation is not supported by your browser. Using default location (Madanapalle).",
+        "info"
       );
       fetchWeatherData();
     }
@@ -1073,6 +1434,26 @@ export const Results = () => {
       variants={staggerContainer}
       className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8"
     >
+      {statusNotice && (
+        <div
+          className={`mb-4 rounded-lg px-4 py-3 text-sm font-medium flex items-center justify-between border ${
+            statusNotice.type === "success"
+              ? "bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-300 border-green-200 dark:border-green-800"
+              : statusNotice.type === "error"
+              ? "bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800"
+              : "bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800"
+          }`}
+        >
+          <span>{statusNotice.message}</span>
+          <button
+            type="button"
+            onClick={() => setStatusNotice(null)}
+            className="ml-4 opacity-70 hover:opacity-100"
+          >
+            ✕
+          </button>
+        </div>
+      )}
       <motion.div
         variants={fadeInUp}
         className="flex justify-between items-center mb-8"
@@ -1083,27 +1464,32 @@ export const Results = () => {
             Based on your soil and environmental parameters
           </p>
         </div>
-        <motion.button
-          whileHover={{ scale: 1.05, x: -5 }}
-          whileTap={{ scale: 0.95 }}
-          onClick={handleBack}
-          className="flex items-center text-green-500 hover:text-green-600 transition-colors cursor-pointer"
-        >
-          <svg
-            className="h-5 w-5 mr-1"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
+        <div className="flex flex-wrap items-center gap-3">
+          <Button variant="outline" onClick={handleDownload}>
+            Download Report
+          </Button>
+          <motion.button
+            whileHover={{ scale: 1.05, x: -5 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={handleBack}
+            className="flex items-center text-green-500 hover:text-green-600 transition-colors cursor-pointer"
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              d="M10 19l-7-7m0 0l7-7m-7 7h18"
-            />
-          </svg>
-          Back to Parameters
-        </motion.button>
+            <svg
+              className="h-5 w-5 mr-1"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M10 19l-7-7m0 0l7-7m-7 7h18"
+              />
+            </svg>
+            Back to Parameters
+          </motion.button>
+        </div>
       </motion.div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -1317,8 +1703,7 @@ export const Results = () => {
                               {(cropData as Record<string, any>)[
                                 crop.name.toLowerCase()
                               ]?.growingConditions?.["Growth Period"] ||
-                                "N/A"}{" "}
-                              days
+                                "N/A"}
                             </p>
                           </div>
                           <div className="space-y-2">
