@@ -1,60 +1,54 @@
 # Crop Prediction System
 
-A full-stack machine learning application for crop prediction and recommendation using Django backend and React frontend.
+A full-stack machine learning application for crop prediction, soil & climate analysis, and custom model training using a Django REST backend and a React + TypeScript frontend.
 
 ## 🚀 Features
 
-- **Crop Recommendation**: Get crop suggestions based on soil and climate data
-- **Yield Prediction**: Predict crop yields using ML models
-- **Data Visualization**: Interactive charts and graphs
-- **Model Training**: Train custom ML models with your data
-- **User Authentication**: Secure user management
-- **Responsive Design**: Modern UI that works on all devices
+- **Crop Recommendation**: Predicts the most suitable crop and top alternatives from 7 soil & environmental parameters (`N`, `P`, `K`, `pH`, `temperature`, `rainfall`, `humidity`).
+- **Sample Presets & Live Weather**: One-click climate/soil presets (`High Rainfall & Humid`, `Cool Highland`, `Semi-Arid`, `Tropical`, `Warm Coastal`) and browser geolocation integration via OpenWeatherMap.
+- **Interactive Results & HTML Report**: Displays match analysis, optimal growing conditions, cultivation timeline, live 4-day weather forecast, and a downloadable, print-ready HTML/PDF report.
+- **Custom Model Training**: Upload CSV datasets with paginated/searchable preview and train **Random Forest** or **XGBoost** models (with SMOTE class balancing) directly from the UI.
+- **Active Model Tracking**: Displays the currently active ML algorithm and supported crop count on the Prediction page (`/api/models/active/`).
+- **Clerk Authentication**: Sign up, login, and email verification powered by Clerk.
+- **Responsive Light/Dark UI**: Built with Tailwind CSS and Framer Motion.
 
 ## 🛠️ Tech Stack
 
 ### Backend
-- **Django 5.2.7** - Web framework
-- **Django REST Framework** - API development
-- **scikit-learn** - Machine learning
-- **pandas & numpy** - Data processing
-- **xgboost** - Gradient boosting
-- **SQLite** - Database (default)
+- **Python 3.11**
+- **Django 5.0** & **Django REST Framework 3.14**
+- **scikit-learn 1.3.0**, **XGBoost 2.0.0**, **imbalanced-learn 0.12.2**
+- **pandas & numpy** — Data preprocessing
+- **SQLite** (default) + optional **MongoDB** (`mongoengine`, with automatic local JSON index fallback if MongoDB is not running)
 
 ### Frontend
-- **React 19** - UI framework
-- **TypeScript** - Type safety
-- **Vite** - Build tool
-- **Tailwind CSS** - Styling
-- **Chart.js** - Data visualization
-- **React Router** - Navigation
-- **Axios** - HTTP client
+- **React 19** + **TypeScript** + **Vite 6**
+- **Tailwind CSS v4** & **Framer Motion**
+- **Chart.js** & **Recharts** — Visualizations
+- **Clerk (`@clerk/clerk-react`)** — Authentication
+- **Axios** & **React Router v7**
 
 ## 📋 Prerequisites
 
-- Python 3.11+
-- Node.js 18+
-- pnpm (recommended) or npm
+- **Python 3.11** (required for pre-pinned ML wheels in `requirements.txt`)
+- **Node.js 18+**
+- **pnpm** (recommended) or npm
 
 ## 🚀 Quick Start
 
-### 1. Clone the Repository
-```bash
-git clone <your-repo-url>
-cd cursor-crop-project
-```
+### 1. Backend Setup
 
-### 2. Backend Setup
 ```bash
-# Navigate to backend directory
 cd django_backend
 
-# Create virtual environment
+# Create virtual environment with Python 3.11
 python -m venv backend-env
 
 # Activate virtual environment
-# On Windows:
-backend-env\Scripts\activate
+# On Windows (PowerShell):
+.\backend-env\Scripts\Activate.ps1
+# On Windows (CMD):
+backend-env\Scripts\activate.bat
 # On macOS/Linux:
 source backend-env/bin/activate
 
@@ -68,11 +62,13 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-The backend will be available at `http://localhost:8000`
+*(On Windows PowerShell, you can also run the server directly without activating: `.\backend-env\Scripts\python.exe manage.py runserver`.)*
 
-### 3. Frontend Setup
+The backend API will be available at `http://localhost:8000`.
+
+### 2. Frontend Setup
+
 ```bash
-# Navigate to frontend directory
 cd frontend
 
 # Install dependencies
@@ -82,82 +78,77 @@ pnpm install
 pnpm dev
 ```
 
-The frontend will be available at `http://localhost:5173`
+The frontend will be available at `http://localhost:5173`.
+
+## 🔧 Environment Variables
+
+Create `.env` files in both `django_backend/` and `frontend/`:
+
+**Backend (`django_backend/.env`)**
+```env
+DEBUG=True
+SECRET_KEY=your-secret-key
+DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
+CORS_ALLOW_ALL_ORIGINS=True
+# Optional: MONGODB_URI=mongodb://localhost:27017/agropredicta
+```
+
+**Frontend (`frontend/.env`)**
+```env
+VITE_API_URL=http://localhost:8000/api
+VITE_CLERK_PUBLISHABLE_KEY=pk_test_your_clerk_publishable_key
+```
 
 ## 📁 Project Structure
 
-```
-cursor-crop-project/
-├── django_backend/          # Django backend
-│   ├── core/               # Main app
-│   ├── ml/                 # ML models and training
-│   ├── data/               # Datasets and models
+```text
+Crop-Prediction-System/
+├── demo_datasets/              # Ready-to-upload showcase CSV datasets
+├── datasets/                   # Additional sample datasets
+├── django_backend/             # Django REST + ML backend
+│   ├── core/                   # API views, models, serializers, URLs
+│   ├── ml/                     # CropModel, training & prediction pipelines
+│   ├── data/                   # Crop metadata JSON & sample datasets
 │   └── manage.py
-├── frontend/               # React frontend
+├── frontend/                   # React + TypeScript + Vite frontend
 │   ├── src/
-│   │   ├── components/     # React components
-│   │   ├── pages/          # Page components
-│   │   ├── services/       # API services
-│   │   └── utils/          # Utility functions
+│   │   ├── components/         # Layout, UI, and feature modules
+│   │   ├── contexts/           # Clerk AuthContext
+│   │   ├── hooks/              # Custom hooks (usePrediction, useTraining, useAuth)
+│   │   ├── pages/              # Route pages
+│   │   └── services/           # Axios API client
 │   └── package.json
 └── README.md
 ```
 
-## 🔧 Configuration
+## 📊 Demo Datasets (`demo_datasets/`)
 
-### Environment Variables
+- `crop_recommendation_22_crops.csv` — Standard 2,200-row dataset across 22 crops
+- `crop_recommendation_expanded_27_crops.csv` — 2,700 rows across 27 crops (adds `wheat`, `potato`, `tomato`, `onion`, `groundnut`)
+- `crop_recommendation_small_demo.csv` — 440 rows across 22 crops for fast live demos
+- `crop_recommendation_vegetables_spices_10_crops.csv` — 1,000 rows across 10 vegetables & spices
+- `crop_recommendation_millets_cereals_10_crops.csv` — 1,000 rows across 10 cereals, millets & oilseeds
 
-Create `.env` files in both backend and frontend directories:
+## 🔌 API Endpoints
 
-**Backend (.env in django_backend/)**
-```env
-DEBUG=True
-SECRET_KEY=your-secret-key
-ALLOWED_HOSTS=localhost,127.0.0.1
-```
+- `POST /api/predictions/` — Generate crop recommendation & analysis
+- `POST /api/datasets/upload/` — Upload a CSV dataset for training
+- `POST /api/models/train/` — Train a Random Forest or XGBoost model
+- `GET /api/models/active/` — Get the active model's algorithm and crop count
 
-**Frontend (.env in frontend/)**
-```env
-VITE_API_URL=http://localhost:8000
-```
+## 🧪 Testing & Verification
 
-## 📊 API Endpoints
-
-- `POST /api/predict/` - Crop prediction
-- `POST /api/train/` - Train new model
-- `GET /api/models/` - List available models
-- `POST /api/upload/` - Upload dataset
-
-## 🧪 Testing
-
-### Backend Tests
 ```bash
+# Backend checks & model test
 cd django_backend
-pytest
-```
+python manage.py check
+python test_model.py
 
-### Frontend Tests
-```bash
+# Frontend production build
 cd frontend
-pnpm test
+pnpm build
 ```
-
-## 🚀 Deployment
-
-See [DEPLOYMENT.md](DEPLOYMENT.md) for detailed deployment instructions.
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests
-5. Submit a pull request
 
 ## 📄 License
 
 This project is licensed under the MIT License.
-
-## 🆘 Support
-
-If you encounter any issues, please create an issue in the repository. 
